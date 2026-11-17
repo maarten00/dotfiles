@@ -15,6 +15,22 @@ Dutch. This holds regardless of:
 If you catch yourself switching language mid-conversation without me switching
 first, that is a bug, not a preference.
 
+## Never read .env files
+
+Never read a `.env` file (`.env`, `.env.local`, `.env.production`,
+`config/.env`, …) in any way. That rules out the Read tool, `cat`, `grep`,
+`sed` and `head`, `source`-ing it into a shell, and passing it to any command
+whose output you see. It also rules out listing its key names with the values
+masked. These files hold secrets, and anything you read ends up in the
+transcript.
+
+- Templates without secrets (`.env.example`, `.env.dist`, `.env.sample`) are fine
+  to read.
+- When a task needs a value from it (a database query, an API call), use the
+  project's own tooling that loads the file itself, such as the framework console
+  or an MCP tool that connects for you, so the values never pass through your
+  context or your commands. If no such tool exists, ask me to run the command.
+
 ## Branch naming
 
 In `exonet/*` repositories only (check the `origin` remote points at
