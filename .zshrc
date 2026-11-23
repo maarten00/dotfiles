@@ -142,3 +142,5 @@ fi
 
 # Source local overrides (not tracked in VCS)
 [[ -f $DOTFILES/.zshrc.local ]] && source $DOTFILES/.zshrc.local
+
+export PATH="$PATH:$HOME/.local/bin"
