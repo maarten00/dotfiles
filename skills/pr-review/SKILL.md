@@ -123,8 +123,9 @@ id), create it with `create_section` only when it is missing, and call `move_ses
 sidebar: its working folder (the repo checkout, such as `backend`) stays as it is. Skip it silently
 when the tools are absent.
 
-Then bind the PR to the session, so the app archives the session once the PR merges or closes.
-Load `ToolSearch select:mcp__ccd_pr__get_status,mcp__ccd_pr__unbind_pr,mcp__ccd_pr__bind_pr,mcp__ccd_pr__set_monitor`.
+Then bind the PR to the session and turn on its archive switch, so the app archives the session once
+the PR merges or closes. Binding alone does not archive: the account-wide auto-archive setting is
+off, so the per-session `auto_archive_on_close` switch does it. Load `ToolSearch select:mcp__ccd_pr__get_status,mcp__ccd_pr__unbind_pr,mcp__ccd_pr__bind_pr,mcp__ccd_pr__set_monitor`.
 
 1. Call `get_status`. A session in the main checkout already has the PR of that checkout's branch
    bound, without anyone asking for it. Unbind every PR it reports other than the reviewed one with
@@ -132,11 +133,12 @@ Load `ToolSearch select:mcp__ccd_pr__get_status,mcp__ccd_pr__unbind_pr,mcp__ccd_
    Left bound, that PR stays the session's main PR: the PR bar shows its status, merging and
    archiving act on it, and the review session never archives. `unbind_pr` only touches this
    session. The session that works on that branch keeps its PR.
-2. Call `bind_pr` with the reviewed PR url, then `set_monitor` with that url, `auto_fix: false` and
-   `address_comments: false`. Auto-fix would wake the session on someone else's CI failures, and
-   step 6 already wakes it on new commits and comments.
-3. Call `get_status` again. `pr.number` is the reviewed PR and there is no `otherBoundPrs`. When
-   that is not so, say it in one line of the report.
+2. Call `bind_pr` with the reviewed PR url, then `set_monitor` with that url, `auto_fix: false`,
+   `address_comments: false` and `auto_archive_on_close: true`. Auto-fix would wake the session on
+   someone else's CI failures, and step 6 already wakes it on new commits and comments.
+3. Call `get_status` again. `pr.number` is the reviewed PR, there is no `otherBoundPrs`, and
+   `monitor.auto_archive_on_close` is `true`. When that is not so, say it in one line of the report,
+   and remember that the app will not archive this session: step 6 then archives it itself.
 
 ## Step 1 — Gather before reading a single line of diff
 
@@ -637,8 +639,15 @@ wakes this session:
   start a new watch from the head, base and time that re-check read. After `new base`, diff against
   the new base. A base change dismisses an approval just like a push does.
 - `merged`: move the card to `Merged`, see "Finishing on his word". Say so in one line and start no
-  new watch. The app archives the session itself, because step 0 bound the PR.
-- `closed`: say so in one line and start no new watch.
+  new watch. The app archives the session itself, because step 0 turned on `auto_archive_on_close`.
+- `closed`: say so in one line and start no new watch. The app archives it the same way.
+
+When step 0 could not turn the switch on (the `ccd_pr` tools missing or refusing, which may be the
+case in an SSH session), archive the session yourself after `merged` or `closed`, as the very last call: it ends
+the conversation. Load `ToolSearch select:mcp__ccd_session_mgmt__archive_session` and call it with
+`session_id: "self"` and `reason: "PR #<n> merged"` (or `closed`). Archiving the review session once
+its PR is done is his standing wish, so it needs no separate ask. When the tool is absent or
+refuses (the session is pinned or open on screen), say in the one line that he can archive it.
 
 A re-check the watch started posts nothing anyone else can see. New findings go into a pending review
 as usual. Replies to threads stay drafts in the chat until he says to post them, and then they go out
@@ -761,7 +770,7 @@ Try once, and move on. Never retry a dead MCP server in a loop and never stall w
 | The `pr-review-subagent` agent type is absent | Use the default type and say so in the report. |
 | The session-title tool is absent | Hand him a `/rename` line with the title from step 0. |
 | The `ccd_sidebar` tools are absent | Skip filing the session under Reviews. |
-| `bind_pr` refuses the PR, or the `ccd_pr` tools are absent | Go on without it. Say in the report that this session will not archive itself when the PR merges. |
+| `bind_pr` or `set_monitor` refuses, or the `ccd_pr` tools are absent (possibly in an SSH session) | Go on without it. Say in the report that the app will not archive this session; step 6 archives it itself after `merged` or `closed`. |
 | `PushNotification` or `set_unread` is absent | Skip it; the report's last line still carries the next action. |
 | The repo has no `CLAUDE.md`, `AGENTS.md` or `.ai/` conventions | Review against the code's own local conventions plus general correctness. Do not import another repo's rules. |
 | The repo is not an Exonet repo | Everything still applies except the Notion step and the exonet risk triggers. Match the language of the repo's existing reviews rather than defaulting to Dutch. |
