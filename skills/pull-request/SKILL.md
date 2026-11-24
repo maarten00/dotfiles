@@ -147,6 +147,19 @@ Always end the body with a disclaimer marking the description as AI-generated. A
 
 This disclaimer is mandatory on every PR body — never omit it.
 
+## Archive the session once the PR is done
+
+Right after opening a new PR, bind it to this session and turn on its archive switch, so the app
+archives the session once the PR merges or closes. Binding alone does not archive: the account-wide
+auto-archive setting is off, so the per-session `auto_archive_on_close` switch does it. Archiving
+the session that opened a PR is his standing wish, so it needs no separate ask. Only in the desktop
+app; load `ToolSearch select:mcp__ccd_pr__get_status,mcp__ccd_pr__bind_pr,mcp__ccd_pr__set_monitor`.
+
+1. Call `get_status`. When it does not report the new PR, call `bind_pr` with its url.
+2. Call `set_monitor` with only `auto_archive_on_close: true`. Leave Auto-fix as it is.
+3. When the tools are absent or refuse, go on without it and say in one line that this session will
+   not archive itself when the PR is done.
+
 ## Self-review in its own session (optional)
 
 Once the draft PR is open, offer a self-review in a separate session. The `pr-review` skill
@@ -156,8 +169,8 @@ fixes happen here, with the context of how the change came about. Only in the de
 `mcp__ccd_session__start_session` exists; elsewhere, close with one line that `/pr-review <PR URL>`
 in a new session does the same.
 
-1. Bind this session to the PR (`mcp__ccd_pr__get_status`, then `bind_pr` when it does not report
-   it). `pr-review` finds the writing session by its `prNumber`.
+1. Make sure the PR is bound to this session (see "Archive the session once the PR is done").
+   `pr-review` finds the writing session by its `prNumber`.
 2. Call `start_session`:
    - `initiation: "user_asked"` when his request asked for a self-review, otherwise
      `"own_initiative"`: a card he starts with one click, so nothing runs unasked.
