@@ -70,5 +70,12 @@ fi
 # Install personal and declared external skills for the configured AI agents
 "$dotfiles_dir/scripts/sync-agent-skills.sh"
 
+# Claude Code gets the Exonet Development plugins as one bundle. Turn on
+# auto-update once in /plugin → Marketplaces so plugins added later arrive too.
+if command -v claude >/dev/null 2>&1; then
+  claude plugin marketplace add exonet/exonet-agent-plugins
+  claude plugin install dev-all@exonet-agent-plugins
+fi
+
 # Set macOS preferences - we will run this last because this will reload the shell
 source ./.macos

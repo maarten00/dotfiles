@@ -52,7 +52,27 @@ assert_log_contains "--yes skills@1.5.26 add $repo_dir --global --skill * --yes 
 assert_log_contains "skills@1.5.26 add addyosmani/agent-skills --global --skill * --agent claude-code --agent codex"
 assert_log_contains "skills@1.5.26 add ayghri/i-have-adhd --global --skill * --agent claude-code --agent codex"
 assert_log_contains "skills@1.5.26 add dietrichgebert/ponytail --global --skill * --agent claude-code --agent codex"
-assert_log_contains "skills@1.5.26 add exonet/exonet-agent-plugins --global --skill * --agent claude-code --agent codex"
+assert_log_contains "skills@1.5.26 add exonet/exonet-agent-plugins --global --skill * --agent codex"
+if grep -F 'exonet/exonet-agent-plugins' "$AGENT_SKILLS_TEST_LOG" |
+    grep -F -- '--agent claude-code' >/dev/null; then
+    fail 'a source limited to codex was installed for claude-code'
+fi
+
+# A source limited to agents that are not configured is skipped, not widened.
+: > "$AGENT_SKILLS_TEST_LOG"
+AGENT_SKILLS_AGENTS='claude-code' "$repo_dir/scripts/sync-agent-skills.sh" 2>/dev/null
+assert_line_count 4
+if grep -F 'exonet/exonet-agent-plugins' "$AGENT_SKILLS_TEST_LOG" >/dev/null; then
+    fail 'a source limited to codex was installed without codex configured'
+fi
+
+printf '%s\n' 'owner/repo cod*' > "$test_dir/invalid-agents.sources"
+: > "$AGENT_SKILLS_TEST_LOG"
+if AGENT_SKILLS_SOURCES_FILE="$test_dir/invalid-agents.sources" \
+    "$repo_dir/scripts/sync-agent-skills.sh" 2>/dev/null; then
+    fail 'an invalid agent list in the sources file was accepted'
+fi
+assert_line_count 1
 
 : > "$AGENT_SKILLS_TEST_LOG"
 "$repo_dir/scripts/sync-agent-skills.sh" --offline

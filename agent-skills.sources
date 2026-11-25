@@ -1,6 +1,8 @@
-# Whole-repository Agent Skills sources, one per line.
+# Whole-repository Agent Skills sources, one per line. Agent names after a
+# source limit it to those agents.
 # Skip these with: scripts/sync-agent-skills.sh --local
 addyosmani/agent-skills
 ayghri/i-have-adhd
 dietrichgebert/ponytail
-exonet/exonet-agent-plugins
+# Claude Code gets these as the dev-all plugin bundle instead (see fresh.sh).
+exonet/exonet-agent-plugins codex

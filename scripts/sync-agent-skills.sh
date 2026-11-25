@@ -59,6 +59,7 @@ install_source()
 {
     source=$1
     unattended=$2
+    source_agents=$3
 
     case $source in
         ''|-*|*[!abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._~:/@+-]*)
@@ -78,11 +79,34 @@ install_source()
         set -- "$@" --yes
     fi
 
-    for agent in $agents; do
+    for agent in $source_agents; do
         set -- "$@" --agent "$agent"
     done
 
     "$@"
+}
+
+# Agent names after a source in the sources file limit it to those agents. Only
+# configured agents are kept, so a source can drop an agent but never add one.
+narrow_agents()
+{
+    [ -n "$2" ] || {
+        printf '%s' "$agents"
+        return 0
+    }
+
+    case $2 in
+        *[!abcdefghijklmnopqrstuvwxyz0123456789' '-]*)
+            printf 'Invalid agent list for %s: %s\n' "$1" "$2" >&2
+            return 1
+            ;;
+    esac
+
+    for agent in $2; do
+        case " $agents " in
+            *" $agent "*) printf '%s ' "$agent" ;;
+        esac
+    done
 }
 
 personal_skills()
@@ -163,7 +187,7 @@ prune_removed_skills()
     done
 }
 
-install_source "$repo_dir" true
+install_source "$repo_dir" true "$agents"
 prune_removed_skills
 
 mkdir -p "$(dirname -- "$manifest_file")"
@@ -175,11 +199,19 @@ if [ "$include_external" = true ]; then
         exit 1
     }
 
-    while IFS= read -r source || [ -n "$source" ]; do
+    while read -r source only_agents || [ -n "$source" ]; do
         case $source in
             ''|'#'*) continue ;;
         esac
 
-        install_source "$source" false
+        source_agents=$(narrow_agents "$source" "$only_agents") || exit 1
+
+        if [ -z "$source_agents" ]; then
+            printf 'Skipped %s: none of its agents (%s) are configured.\n' \
+                "$source" "$only_agents" >&2
+            continue
+        fi
+
+        install_source "$source" false "$source_agents"
     done < "$sources_file"
 fi

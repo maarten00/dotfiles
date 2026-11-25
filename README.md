@@ -37,7 +37,7 @@ After backing up your old Mac you may now follow these install instructions to s
     cd ~/.dotfiles && ./fresh.sh
     ```
 
-   This will also symlink your tracked Ghostty config from [`ghostty/config`](./ghostty/config) to `~/Library/Application Support/com.mitchellh.ghostty/config`, link your global Claude Code and Codex instructions from [`claude/CLAUDE.md`](./claude/CLAUDE.md) and [`codex/AGENTS.md`](./codex/AGENTS.md), and install your personal and declared external Agent Skills for Claude Code and Codex. When `npx` is not available yet, the setup installs the latest Node LTS release through `nvm` first.
+   This will also symlink your tracked Ghostty config from [`ghostty/config`](./ghostty/config) to `~/Library/Application Support/com.mitchellh.ghostty/config`, link your global Claude Code and Codex instructions from [`claude/CLAUDE.md`](./claude/CLAUDE.md) and [`codex/AGENTS.md`](./codex/AGENTS.md), install your personal and declared external Agent Skills for Claude Code and Codex, and install the Exonet `dev-all` plugin bundle for Claude Code. When `npx` is not available yet, the setup installs the latest Node LTS release through `nvm` first.
 
 5. Download the Iterm2 theme to your downloads folder. The color settings can be imported into iTerm2. Apply them in iTerm through iTerm → preferences → profiles → colors → load presets. You can create a different profile other than Default if you wish to do so.
 6. Restart your computer to finalize the process
@@ -96,8 +96,10 @@ skills), [`ayghri/i-have-adhd`](https://github.com/ayghri/i-have-adhd) (1 skill)
 [`dietrichgebert/ponytail`](https://github.com/dietrichgebert/ponytail) (6
 skills) and the private
 [`exonet/exonet-agent-plugins`](https://github.com/exonet/exonet-agent-plugins)
-(5 skills, needs Git credentials that can read it), installing every skill each
-pack ships. The generic installer copies skill directories;
+(needs Git credentials that can read it), installing every skill each pack
+ships. Agent names after a source limit it to those agents: the Exonet pack
+installs for Codex only, because Claude Code gets it as the `dev-all` plugin
+bundle (see [Exonet plugins](#exonet-plugins)). The generic installer copies skill directories;
 upstream repository-level supplementary references are only guaranteed by the
 pack's native whole-repository integrations. The skills remain usable without
 those optional checklists.
@@ -130,3 +132,18 @@ AGENT_SKILLS_AGENTS='claude-code codex cursor gemini-cli' \
 `fresh.sh` installs both personal and external skills. The repository's
 post-merge, post-rewrite and post-checkout hooks refresh personal skills only, avoiding network
 access and implicit third-party updates during normal Git operations.
+
+### Exonet plugins
+
+Claude Code installs the Exonet Development plugins as the `dev-all` bundle,
+which `fresh.sh` sets up. Run these with no Claude Code session open, or a live
+session can overwrite the plugin config as it exits:
+
+```zsh
+claude plugin marketplace add exonet/exonet-agent-plugins
+claude plugin install dev-all@exonet-agent-plugins
+```
+
+Then turn on auto-update once per machine: `/plugin` → **Marketplaces** →
+`exonet-agent-plugins` → auto-update on. Plugins the team adds later then
+arrive on their own.
