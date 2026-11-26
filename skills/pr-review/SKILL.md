@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: "Use whenever Maarten points at a GitHub pull request and wants it reviewed — a bare PR link or number, 'review this PR', 'review deze PR', 'kijk hier eens naar', a re-check of a PR reviewed earlier, or a bare /pr-review without a PR, which picks the next PR assigned to him. Owns the whole protocol: session title, base branch, PR body and links, the linked Notion ticket, assignee and Notion-card bookkeeping, the analysis, the comment pass, Dutch inline comments with a severity and confidence label posted as one pending GitHub review he submits himself, approving and resolving on his word, and watching the PR afterwards so a re-check starts by itself. On a link to his own PR it runs a self-review and hands the findings, plus open threads from colleagues, to the session that wrote the PR. Also load it for 'reply to the review comment' or 'post inline comments'. Do NOT use for a loose diff, a branch or code without a PR. These rules govern the review and its comment text only; they do NOT change the language of normal chat replies."
+description: "Use whenever Maarten points at a GitHub pull request and wants it reviewed — a bare PR link or number, 'review this PR', 'review deze PR', 'kijk hier eens naar', a re-check of a PR reviewed earlier, or a bare /pr-review without a PR, which picks the next PR assigned to him. Owns the whole protocol: session title, base branch, PR body and links, the linked Notion ticket, assignee and Notion-card bookkeeping, the analysis, the comment pass, Dutch inline comments with a severity and confidence label posted as one pending GitHub review he submits himself, approving and resolving on his word, and watching the PR afterwards so a re-check starts by itself. On a link to his own PR it runs a self-review and hands the findings, plus open threads from colleagues, to the session that wrote the PR, then archives itself. Also load it for 'reply to the review comment' or 'post inline comments'. Do NOT use for a loose diff, a branch or code without a PR. These rules govern the review and its comment text only; they do NOT change the language of normal chat replies."
 ---
 
 # Reviewing a pull request
@@ -101,10 +101,27 @@ here:
   and `post-on-behalf` for the replies, which go out directly on each thread
   (`references/github-review-api.md` → "Replies"), never in a pending review.
 
-**Report and watch.** Step 5 drops the summary block and the Files changed link. One line says
-where the findings went, with a link to the session (`[its title](#local_…)`) or "below". The watch
-of step 6 runs as usual. A re-check after new commits checks whether the forwarded points were
-processed, and new findings or new threads from colleagues go to the same session.
+**A later round.** The session that wrote the PR starts a fresh self-review after each push of
+fixes. Its prompt names the round, the head SHA the earlier round read, and the findings it rejected
+with the reasons. Run "Re-checking a PR" from that head instead of a full review: are the fixes
+right, and is anything in the new commits wrong. Raise a rejected finding again only when the new
+commits undo the reason it was rejected. Skip colleague threads whose last comment is his: those
+wait on the colleague.
+
+**Report, then archive.** Step 5 drops the summary block and the Files changed link. One line says
+where the findings went, with a link to the session (`[its title](#local_…)`) or "below".
+
+After a handoff, the session that wrote the PR owns it: it fixes, pushes and starts the next round
+itself. With no findings and no open threads, still send it one line saying so, so it knows the
+round came back clean. Then skip the watch of step 6, because a running watch blocks the archive,
+and archive this session as the very last call, once `SendMessage` succeeded and the report is
+written: it ends the conversation. Load `ToolSearch select:mcp__ccd_session_mgmt__archive_session`
+and call it with `session_id: "self"` and `reason: "self-review of #<n> handed off"`. Archiving it
+is his standing wish, so it needs no separate ask. When the tool is absent or refuses (the session
+is pinned or open on screen), say in the one line that he can archive it, and still start no watch.
+
+When the findings went to the chat because no session wrote it, nothing changes: the watch of step 6
+runs as usual, and a re-check after new commits checks whether the points were processed.
 
 ## Step 0 — Name the conversation and bind the PR
 
@@ -620,8 +637,9 @@ also while CI still runs. A pending check goes in the line itself, never into le
 
 ## Step 6 — Keep watching the PR
 
-After the report, start a watch, so he never has to say "the PR was updated". Run it with Bash and
-`run_in_background: true`:
+After the report, start a watch, so he never has to say "the PR was updated". A self-review handed
+to the session that wrote the PR is the exception: it archives itself instead, see "His own PR".
+Run it with Bash and `run_in_background: true`:
 
 ```bash
 bash ~/.claude/skills/pr-review/scripts/watch-pr <owner/repo> <n> <head> <since> <base>

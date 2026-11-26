@@ -164,8 +164,8 @@ app; load `ToolSearch select:mcp__ccd_pr__get_status,mcp__ccd_pr__bind_pr,mcp__c
 
 Once the draft PR is open, offer a self-review in a separate session. The `pr-review` skill
 recognises his own PR, skips the pending review, and sends its findings, plus any open threads from
-colleagues, back to the session that wrote the PR with `SendMessage`. That is this session, so the
-fixes happen here, with the context of how the change came about. Only in the desktop app, where
+colleagues, back to the session that wrote the PR with `SendMessage`, and then archives itself.
+That is this session, so the fixes happen here, with the context of how the change came about. Only in the desktop app, where
 `mcp__ccd_session__start_session` exists; elsewhere, close with one line that `/pr-review <PR URL>`
 in a new session does the same.
 
@@ -192,10 +192,14 @@ in a new session does the same.
    - the head SHA the review read.
 
    Language and voice follow the PR body. One comment per round, never an edit of an earlier one.
-5. Send the rejected findings and the reasons back to the review session (`SendMessage`, its id from
-   the `start_session` result), so its re-check does not flag them again.
+5. Start the next round: a fresh review session as in step 2, whose prompt adds the round number,
+   the head SHA the review just read, and each rejected finding with the reason, so the re-check
+   does not flag it again. When the app refuses the start because a session's message started this
+   turn, propose it with `initiation: "own_initiative"` instead, a card he starts with one click.
 
-The review session keeps watching the PR. After a push it re-checks by itself and sends anything new
-here, so never start a second review for the same PR. Auto-fix at most two rounds: findings from a
-third round go to him in the chat, with the fixes drafted but not committed, so the review and the
-fixes cannot keep feeding each other.
+The review session archives itself once it has handed its findings over, so nothing watches the PR
+between rounds: this session starts each next round after a push, never two at once. New comments
+from colleagues reach this session in between only through Auto-fix, when it is on. A round that
+comes back clean, or one that leaves nothing to fix, ends the loop. Auto-fix at most two rounds:
+findings from a third round go to him in the chat, with the fixes drafted but not committed, and no
+fourth round starts, so the review and the fixes cannot keep feeding each other.
