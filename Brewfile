@@ -12,6 +12,7 @@ brew 'git'
 brew 'grep'
 brew 'httpie'
 brew 'nvm'
+brew 'rsync' # The one that comes with macOS is outdated
 
 # Development
 brew 'imagemagick'
