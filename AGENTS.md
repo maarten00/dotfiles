@@ -25,6 +25,9 @@
 - Treat host-specific settings as opt-in and easy to disable.
 - Prefer feature detection over hard-coded machine assumptions.
 
+## Git
+- Work directly on `main`: commit there and push `main`. Don't create feature branches or pull requests unless asked.
+
 ## Validation
 - When changing shell config, validate with a non-interactive syntax check when possible.
 - When changing tool configs, run the narrowest relevant validation command available.
