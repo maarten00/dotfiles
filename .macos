@@ -88,6 +88,14 @@ sudo defaults write /Library/Preferences/com.apple.loginwindow AdminHostInfo Hos
 # Disable auto-correct
 defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
 
+# Disable app Handoff (other devices' apps in the Dock and Cmd-Tab, and this
+# Mac's apps on other devices) while keeping Universal Control and Universal
+# Clipboard. Leave System Settings → General → AirDrop & Handoff on: those need it.
+# Takes effect after logging out and back in.
+# Undo: defaults -currentHost delete com.apple.coreservices.useractivityd
+defaults -currentHost write com.apple.coreservices.useractivityd ActivityReceivingAllowed -bool false
+defaults -currentHost write com.apple.coreservices.useractivityd ActivityAdvertisingAllowed -bool false
+
 ###############################################################################
 # Trackpad, mouse, keyboard, Bluetooth accessories, and input                 #
 ###############################################################################
